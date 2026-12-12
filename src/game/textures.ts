@@ -67,12 +67,12 @@ export function createProceduralTextures(
   const [bumpCanvas, bCtx] = makeCanvas(AUX_RES, AUX_RES);
   const [roughCanvas, rgCtx] = makeCanvas(AUX_RES, AUX_RES);
 
-  // Off-road frosted snow-earth underlayer
-  rCtx.fillStyle = '#c4d5e6';
+  // Off-road alpine meadow green turf underlayer beneath the snow
+  rCtx.fillStyle = '#3c6d3d';
   rCtx.fillRect(0, 0, ROAD_RES, ROAD_RES);
-  bCtx.fillStyle = '#787878';
+  bCtx.fillStyle = '#848484';
   bCtx.fillRect(0, 0, AUX_RES, AUX_RES);
-  rgCtx.fillStyle = '#e8e8e8';
+  rgCtx.fillStyle = '#e4e4e4';
   rgCtx.fillRect(0, 0, AUX_RES, AUX_RES);
 
   const step = 4;
@@ -82,10 +82,24 @@ export function createProceduralTextures(
     for (let px = 0; px < ROAD_RES; px += step) {
       const wx = ((px + step * 0.5) / ROAD_RES - 0.5) * worldSize;
       const surface = roadMaskFn(wx, wz);
-      if (surface === 'none') continue;
 
       const grain = ((Math.sin(px * 12.9898 + py * 78.233) * 43758.5453) % 1 + 1) % 1;
       const puddle = Math.sin(px * 0.032) * Math.cos(py * 0.032) * 0.5 + 0.5;
+
+      if (surface === 'none') {
+        const meadowPatch =
+          Math.sin(wx * 0.11 + wz * 0.07) * 0.5 + Math.cos(wx * 0.06 - wz * 0.13) * 0.5;
+        const gBase = 96 + meadowPatch * 12 + grain * 18;
+        const rVal = Math.floor(46 + meadowPatch * 6 + grain * 11);
+        const gVal = Math.floor(gBase);
+        const bVal = Math.floor(48 + meadowPatch * 5 + grain * 9);
+        rCtx.fillStyle = `rgb(${rVal}, ${gVal}, ${bVal})`;
+        rCtx.fillRect(px, py, step, step);
+        const bv = Math.floor(118 + grain * 34);
+        bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+        bCtx.fillRect(px / auxDiv, py / auxDiv, step / auxDiv, step / auxDiv);
+        continue;
+      }
 
       if (surface === 'asphalt') {
         const v = Math.floor(42 + grain * 15);
